@@ -1,5 +1,8 @@
 # PROJECT CONTEXT — Optimisation de Tournées (VRP)
 
+## Cadre
+CesiCDP répond à un appel à manifestation d'intérêt de l'ADEME sur les nouvelles solutions de mobilité. L'enjeu : décrocher de nouveaux marchés et financements en proposant une solution d'optimisation logistique à impact environnemental.
+
 ## Objectif
 Résoudre un problème de **tournée de véhicules (VRP)** sur un réseau routier : visiter un sous-ensemble de villes et revenir au point de départ en **minimisant la durée totale**. Contexte : réduire les déplacements et la consommation de carburant pour des livraisons.
 

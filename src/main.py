@@ -374,7 +374,7 @@ def plot_convergence_web(history, title="Convergence - Recuit Simulé"):
 # ---------------------------------------------------------------------------
 
 HTML = """<!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <title>CVRP Solver</title>
@@ -431,52 +431,52 @@ HTML = """<!DOCTYPE html>
 <body>
 <header>
   <h1>CVRP Solver</h1>
-  <span class="tag">Présentation</span>
+  <span class="tag">Demo</span>
 </header>
 <main>
   <div class="card">
-    <h2>Paramètres de l'instance</h2>
+    <h2>Instance parameters</h2>
     <div class="grid">
-      <div><label>Clients (n)</label><input type="number" id="n" value="8" min="2" max="30"></div>
-      <div><label>Capacité véhicule (Q)</label><input type="number" id="Q" value="15" min="5" max="50"></div>
-      <div><label>Véhicules (K, vide = auto)</label><input type="number" id="K" placeholder="auto" min="1" max="20"></div>
+      <div><label>Customers (n)</label><input type="number" id="n" value="8" min="2" max="30"></div>
+      <div><label>Vehicle capacity (Q)</label><input type="number" id="Q" value="15" min="5" max="50"></div>
+      <div><label>Vehicles (K, empty = auto)</label><input type="number" id="K" placeholder="auto" min="1" max="20"></div>
       <div><label>Seed</label><input type="number" id="seed" value="0" min="0"></div>
     </div>
   </div>
 
   <div class="card">
-    <h2>Méthode de résolution</h2>
+    <h2>Solution method</h2>
     <div class="methods">
-      <div class="method-btn active" id="btn-sa" onclick="setMethod('SA')">Recuit Simulé (SA)</div>
-      <div class="method-btn" id="btn-plne" onclick="setMethod('PLNE')">PLNE (exact)</div>
+      <div class="method-btn active" id="btn-sa" onclick="setMethod('SA')">Simulated Annealing (SA)</div>
+      <div class="method-btn" id="btn-plne" onclick="setMethod('MILP')">MILP (exact)</div>
     </div>
 
     <div id="sa-params">
       <div class="grid" style="margin-top:14px">
-        <div><label>T₀ - température initiale</label><input type="number" id="T0" value="500" min="1"></div>
-        <div><label>α - refroidissement</label><input type="number" id="alpha" value="0.95" min="0.01" max="0.999" step="0.01"></div>
-        <div><label>L - iter/palier</label><input type="number" id="L" value="100" min="1"></div>
-        <div><label>R - paliers sans amélio.</label><input type="number" id="R" value="20" min="1"></div>
-        <div><label>max_iter - budget total</label><input type="number" id="max_iter" value="10000" min="100"></div>
+        <div><label>T₀ - initial temperature</label><input type="number" id="T0" value="500" min="1"></div>
+        <div><label>α - cooling rate</label><input type="number" id="alpha" value="0.95" min="0.01" max="0.999" step="0.01"></div>
+        <div><label>L - iterations per level</label><input type="number" id="L" value="100" min="1"></div>
+        <div><label>R - levels w/o improvement</label><input type="number" id="R" value="20" min="1"></div>
+        <div><label>max_iter - total budget</label><input type="number" id="max_iter" value="10000" min="100"></div>
       </div>
     </div>
     <div id="plne-params">
       <div class="grid" style="margin-top:14px">
-        <div><label>Limite de temps (s)</label><input type="number" id="time_limit" value="60" min="5" max="600"></div>
+        <div><label>Time limit (s)</label><input type="number" id="time_limit" value="60" min="5" max="600"></div>
       </div>
-      <div class="plne-warning" id="plne-warning">&#9888; PLNE est limité à <strong>12 clients maximum</strong>. Au-delà, le temps de résolution explose.</div>
+      <div class="plne-warning" id="plne-warning">&#9888; MILP is limited to <strong>12 customers maximum</strong>. Beyond that, the solving time explodes.</div>
     </div>
   </div>
 
   <div class="card">
-    <button id="btn-solve" onclick="solve()">Résoudre</button>
-    <button id="btn-stop" onclick="stopSolve()">&#x25A0; Arrêter</button>
+    <button id="btn-solve" onclick="solve()">Solve</button>
+    <button id="btn-stop" onclick="stopSolve()">&#x25A0; Stop</button>
     <div class="progress-wrap" id="progress-wrap"><div class="progress-bar"></div></div>
     <div id="error-box"></div>
   </div>
 
   <div class="card" id="results">
-    <h2>Résultats</h2>
+    <h2>Results</h2>
     <div class="stats" id="stats"></div>
     <div class="routes-list" id="routes-list"></div>
     <img class="graph" id="img-solution" src="" alt="Solution">
@@ -490,12 +490,12 @@ HTML = """<!DOCTYPE html>
   function setMethod(m) {
     currentMethod = m;
     document.getElementById('btn-sa').classList.toggle('active', m === 'SA');
-    document.getElementById('btn-plne').classList.toggle('active', m === 'PLNE');
+    document.getElementById('btn-plne').classList.toggle('active', m === 'MILP');
     document.getElementById('sa-params').style.display = m === 'SA' ? 'block' : 'none';
-    document.getElementById('plne-params').style.display = m === 'PLNE' ? 'block' : 'none';
+    document.getElementById('plne-params').style.display = m === 'MILP' ? 'block' : 'none';
     const nInput = document.getElementById('n');
     const warn = document.getElementById('plne-warning');
-    if (m === 'PLNE') {
+    if (m === 'MILP') {
       nInput.max = 12;
       if (parseInt(nInput.value) > 12) nInput.value = 12;
       warn.style.display = 'block';
@@ -526,8 +526,8 @@ HTML = """<!DOCTYPE html>
     const n = vi('n'), Q = vi('Q'), seed = vi('seed') ?? 0;
     const K = vi('K');
 
-    if (currentMethod === 'PLNE' && n > 12) {
-      errBox.textContent = 'PLNE est limité à 12 clients maximum.';
+    if (currentMethod === 'MILP' && n > 12) {
+      errBox.textContent = 'MILP is limited to 12 customers maximum.';
       errBox.style.display = 'block';
       return;
     }
@@ -556,18 +556,18 @@ HTML = """<!DOCTYPE html>
 
       if (data.error) throw new Error(data.error);
 
-      const stoppedBadge = data.stopped ? ' <span style="font-size:11px;color:#c0392b">(arrêté)</span>' : '';
+      const stoppedBadge = data.stopped ? ' <span style="font-size:11px;color:#c0392b">(stopped)</span>' : '';
       const statsEl = document.getElementById('stats');
       statsEl.innerHTML = `
-        <div class="stat"><div class="val">${data.cost.toFixed(1)}</div><div class="lbl">Coût total</div></div>
-        <div class="stat"><div class="val">${data.time_s.toFixed(2)} s</div><div class="lbl">Temps d'exécution</div></div>
-        <div class="stat"><div class="val">${data.routes.length}</div><div class="lbl">Routes utilisées</div></div>
-        <div class="stat"><div class="val">${data.status}${stoppedBadge}</div><div class="lbl">Statut</div></div>
+        <div class="stat"><div class="val">${data.cost.toFixed(1)}</div><div class="lbl">Total cost</div></div>
+        <div class="stat"><div class="val">${data.time_s.toFixed(2)} s</div><div class="lbl">Runtime</div></div>
+        <div class="stat"><div class="val">${data.routes.length}</div><div class="lbl">Routes used</div></div>
+        <div class="stat"><div class="val">${data.status}${stoppedBadge}</div><div class="lbl">Status</div></div>
       `;
 
       const routesEl = document.getElementById('routes-list');
       routesEl.innerHTML = data.routes.map((r, i) =>
-        `<div>Véhicule ${i+1} : <b>dépôt → ${r.join(' → ')} → dépôt</b></div>`
+        `<div>Vehicle ${i+1}: <b>depot → ${r.join(' → ')} → depot</b></div>`
       ).join('');
 
       document.getElementById('img-solution').src = 'data:image/png;base64,' + data.img_solution;
@@ -582,7 +582,7 @@ HTML = """<!DOCTYPE html>
 
       document.getElementById('results').style.display = 'block';
     } catch (e) {
-      errBox.textContent = 'Erreur : ' + e.message;
+      errBox.textContent = 'Error: ' + e.message;
       errBox.style.display = 'block';
     } finally {
       setLoading(false);
@@ -618,12 +618,12 @@ def solve():
         K = int(K_raw) if K_raw else get_K(n, Q)
         method = params.get("method", "SA")
 
-        if method == "PLNE" and n > 12:
-            return jsonify({"error": "PLNE est limité à 12 clients maximum."}), 400
+        if method == "MILP" and n > 12:
+            return jsonify({"error": "MILP is limited to 12 customers maximum."}), 400
 
         coords, demands, t = generate_instance(n, K, Q, seed)
 
-        if method == "PLNE":
+        if method == "MILP":
             time_limit = int(params.get("time_limit", 60))
             res = solve_cvrp(coords, demands, t, K, Q, time_limit)
             img_conv = None
@@ -636,7 +636,7 @@ def solve():
             R = int(params.get("R", 20))
             max_iter = int(params.get("max_iter", 10_000))
             res = solve_cvrp_sa(coords, demands, t, K, Q, T0, alpha, L, R, max_iter, seed)
-            status_label = "Arrêté" if res.get("stopped") else "Solution SA"
+            status_label = "Stopped" if res.get("stopped") else "SA solution"
             res["status"] = status_label
             fig_conv = plot_convergence_web(
                 res["history"],
@@ -647,7 +647,7 @@ def solve():
         routes = res["routes"]
         cost = res["cost"]
         if cost is None:
-            return jsonify({"error": f"Pas de solution trouvée ({res['status']})"})
+            return jsonify({"error": f"No solution found ({res['status']})"})
 
         fig_sol = plot_solution_web(
             coords, demands, routes,

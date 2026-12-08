@@ -147,6 +147,6 @@ Source code comments are in French (original academic project); documentation an
 
 Academic group project, CESI School of Engineering, 2026
 
-- [Name 1]
-- [Name 2]
-- [Name 3]
+- BOYER Guyllem 
+- CARLIER Maxime
+- LAWRYNOWICZ Eliott 

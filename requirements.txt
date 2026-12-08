@@ -1,6 +1,7 @@
-jupyter
 numpy
 pandas
 matplotlib
-pulp
+# PuLP 4.x removed the LpVariable(cat=...) argument used by the MILP model
+pulp<4
 flask
+tqdm

@@ -311,12 +311,12 @@ def fig_to_b64(fig):
     return base64.b64encode(buf.read()).decode()
 
 
-def plot_solution_web(coords, demands, routes, title="Solution CVRP"):
+def plot_solution_web(coords, demands, routes, title="CVRP solution"):
     """Retourne une figure matplotlib de la solution CVRP."""
     fig, ax = plt.subplots(figsize=(7, 6))
 
-    ax.scatter(*coords[0], marker="*", s=400, c="#FF6B2B", zorder=5, label="Dépôt")
-    ax.annotate("Dépôt", coords[0], textcoords="offset points",
+    ax.scatter(*coords[0], marker="*", s=400, c="#FF6B2B", zorder=5, label="Depot")
+    ax.annotate("Depot", coords[0], textcoords="offset points",
                 xytext=(8, 5), fontsize=9, color="#333", fontweight="bold")
 
     for i in range(1, len(coords)):
@@ -334,7 +334,7 @@ def plot_solution_web(coords, demands, routes, title="Solution CVRP"):
                 arrowprops=dict(arrowstyle="->", color=color, lw=1.8, alpha=0.85),
             )
         load = sum(demands[c - 1] for c in route)
-        ax.plot([], [], color=color, lw=2.5, label=f"Véhicule {k+1} - charge {load}")
+        ax.plot([], [], color=color, lw=2.5, label=f"Vehicle {k+1} - load {load}")
 
     ax.legend(loc="upper left", fontsize=8)
     ax.set_title(title, fontsize=11, pad=10)
@@ -343,7 +343,7 @@ def plot_solution_web(coords, demands, routes, title="Solution CVRP"):
     return fig
 
 
-def plot_convergence_web(history, title="Convergence - Recuit Simulé"):
+def plot_convergence_web(history, title="Convergence - Simulated Annealing"):
     """Retourne une figure matplotlib de la courbe de convergence SA."""
     iters = [h[0] for h in history]
     temps = [h[1] for h in history]
@@ -351,16 +351,16 @@ def plot_convergence_web(history, title="Convergence - Recuit Simulé"):
     best_costs = [h[3] for h in history]
 
     fig, ax1 = plt.subplots(figsize=(9, 4))
-    ax1.plot(iters, curr_costs, alpha=0.3, color="steelblue", linewidth=0.6, label="Coût courant")
-    ax1.plot(iters, best_costs, color="#2BBF6B", linewidth=1.8, label="Meilleur coût")
-    ax1.set_xlabel("Itération")
-    ax1.set_ylabel("Coût")
+    ax1.plot(iters, curr_costs, alpha=0.3, color="steelblue", linewidth=0.6, label="Current cost")
+    ax1.plot(iters, best_costs, color="#2BBF6B", linewidth=1.8, label="Best cost")
+    ax1.set_xlabel("Iteration")
+    ax1.set_ylabel("Cost")
     ax1.legend(loc="upper right", fontsize=9)
 
     ax2 = ax1.twinx()
     ax2.plot(iters, temps, color="#FF6B2B", linewidth=1.0, alpha=0.7, linestyle="--",
-             label="Température")
-    ax2.set_ylabel("Température T", color="#FF6B2B")
+             label="Temperature")
+    ax2.set_ylabel("Temperature T", color="#FF6B2B")
     ax2.tick_params(axis="y", labelcolor="#FF6B2B")
 
     ax1.set_title(title, fontsize=11)
@@ -651,7 +651,7 @@ def solve():
 
         fig_sol = plot_solution_web(
             coords, demands, routes,
-            title=f"CVRP — {method} | n={n}, K={K}, Q={Q}, seed={seed} | coût={cost:.1f}"
+            title=f"CVRP — {method} | n={n}, K={K}, Q={Q}, seed={seed} | cost={cost:.1f}"
         )
         img_sol = fig_to_b64(fig_sol)
 
